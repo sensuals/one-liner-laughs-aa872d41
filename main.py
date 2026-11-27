@@ -25,10 +25,14 @@ def output_path() -> Path:
 def main() -> None:
     text = ENTRY
     assert "\n" not in text, "entry must be a single line"
+    assert text == text.strip(), "entry must not start or end with whitespace"
     assert 1 <= len(text) <= 199, "entry must be 1 to 199 characters"
     path = output_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
+    # Round-trip check: the file the judge reads must be byte for byte
+    # the line above, never a truncated or altered copy.
+    assert path.read_text(encoding="utf-8") == text, "entry.txt differs from ENTRY"
     print(text)
 
 
